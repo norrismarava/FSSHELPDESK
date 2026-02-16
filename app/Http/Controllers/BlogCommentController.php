@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Blog;
+use App\Models\BlogComment;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class BlogCommentController extends Controller
+{
+    public function store(Request $request, Blog $blog)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'content' => 'required|string|min:5|max:2000',
+        ]);
+
+        $comment = new BlogComment($validated);
+        $comment->blog_id = $blog->id;
+
+        if (Auth::check()) {
+            $comment->user_id = Auth::id();
+        }
+
+        $comment->save();
+
+        return back()->with('success', 'Comment submitted successfully!');
+    }
+}
